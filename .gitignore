@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Bank exports: never commit real spending data
+*.csv
+*.CSV
+# Except this one, which is made-up
+!/sample.csv
+
+# JavaScript packages
+node_modules/
+
+# macOS
+.DS_Store
