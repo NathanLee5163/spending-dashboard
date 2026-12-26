@@ -1,0 +1,22 @@
+# Starts PostgreSQL in Docker with "docker compose up -d"
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: spending
+      POSTGRES_USER: spending
+      # Comes from the .env file, which is never committed
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Add POSTGRES_PASSWORD to .env}
+    ports:
+      - "127.0.0.1:5432:5432"  # only this computer can connect
+    volumes:
+      - db-data:/var/lib/postgresql  # keeps the data when the container is removed
+      # PostgreSQL runs this once, the first time it starts with no data
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U spending -d spending"]
+      interval: 5s
+
+volumes:
+  db-data:

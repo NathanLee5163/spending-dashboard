@@ -1,0 +1,6 @@
+# The app
+psycopg[binary]==3.3.11  # talks to PostgreSQL
+python-dotenv==1.2.5     # reads .env
+
+# Tests
+pytest==9.2.0
