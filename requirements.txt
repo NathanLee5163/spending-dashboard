@@ -1,4 +1,6 @@
 # The app
+fastapi==0.168.5         # the web API
+uvicorn==0.58.0          # the server that runs it
 psycopg[binary]==3.3.11  # talks to PostgreSQL
 python-dotenv==1.2.5     # reads .env
 
