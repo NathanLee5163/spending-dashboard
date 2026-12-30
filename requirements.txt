@@ -1,8 +1,10 @@
 # The app
 fastapi==0.168.5         # the web API
 uvicorn==0.58.0          # the server that runs it
+python-multipart==0.0.37 # lets the API receive files
 psycopg[binary]==3.3.11  # talks to PostgreSQL
 python-dotenv==1.2.5     # reads .env
 
 # Tests
 pytest==9.2.0
+httpx2==2.18.4           # lets tests send requests to the API
