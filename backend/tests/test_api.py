@@ -19,26 +19,38 @@ def client(connection, monkeypatch):
     return TestClient(main.app)
 
 
-def upload(client, content, bank="sample", account=""):
+def upload(client, content, label="sample", **fields):
     return client.post(
         "/api/uploads",
         files={"file": ("purchases.csv", content)},
-        data={"bank": bank, "account": account},
+        data={"label": label, **fields},
     )
 
 
-def test_banks_are_listed(client):
-    response = client.get("/api/banks")
+def added_and_skipped(response):
+    answer = response.json()
+    return answer["added"], answer["skipped"]
 
-    assert response.status_code == 200
-    assert "chase_card" in response.json()
+
+def test_labels_used_before_are_listed(client):
+    assert client.get("/api/labels").json() == []
+
+    upload(client, SAMPLE.read_bytes(), label="  Chase   Card ")
+
+    assert client.get("/api/labels").json() == ["chase card"]
 
 
 def test_uploaded_purchases_show_up_in_their_month(client):
     response = upload(client, SAMPLE.read_bytes())
     december = client.get("/api/months/2026/12").json()
 
-    assert response.json() == {"added": 8, "skipped": 0}
+    assert response.json() == {
+        "added": 8,
+        "skipped": 0,
+        "kinds": {"purchase": 8},
+        "unreadable": [],
+        "latest": "2026-12-15",
+    }
     assert december["spent"] == 185
     assert december["refunded"] == 0
     assert december["categories"] == {
@@ -55,15 +67,26 @@ def test_uploading_the_same_file_twice_does_not_double_the_total(client):
     upload(client, SAMPLE.read_bytes())
     second = upload(client, SAMPLE.read_bytes())
 
-    assert second.json() == {"added": 0, "skipped": 8}
+    assert added_and_skipped(second) == (0, 8)
     assert client.get("/api/months/2026/12").json()["spent"] == 185
 
 
-def test_second_card_at_the_same_bank_is_saved_separately(client):
+def test_same_file_with_another_label_is_saved_separately(client):
     upload(client, SAMPLE.read_bytes())
-    second_card = upload(client, SAMPLE.read_bytes(), account="Second Card")
+    second_card = upload(client, SAMPLE.read_bytes(), label="Second Card")
 
-    assert second_card.json() == {"added": 8, "skipped": 0}
+    assert added_and_skipped(second_card) == (8, 0)
+
+
+def test_latest_is_the_newest_date_even_if_it_is_not_last(client):
+    # Many banks list the newest purchase first
+    content = (
+        b"Date,Description,Category,Amount\n"
+        b"2027-01-01,Campus Coffee,Dining,5.25\n"
+        b"2026-12-31,Taco Place,Dining,12.75\n"
+    )
+
+    assert upload(client, content).json()["latest"] == "2027-01-01"
 
 
 def test_month_with_no_purchases_is_empty(client):
@@ -83,11 +106,34 @@ def test_month_13_is_rejected(client):
     assert client.get("/api/months/2026/13").status_code == 422
 
 
-def test_wrong_bank_says_which_column_is_missing(client):
-    response = upload(client, SAMPLE.read_bytes(), bank="chase_card")
+def test_blank_label_is_rejected(client):
+    response = upload(client, SAMPLE.read_bytes(), label="  ")
 
     assert response.status_code == 400
-    assert "Transaction Date" in response.json()["detail"]
+    assert response.json()["detail"] == "Write a label for this file."
+
+
+def test_unclear_file_asks_first_and_saves_after_the_answer(client):
+    content = (
+        b"Date,Description,Amount\n"
+        b"2026-12-01,Campus Coffee,5.25\n"
+        b"2026-12-02,Made-up Store,-20.00\n"
+    )
+
+    question = upload(client, content)
+
+    assert question.status_code == 409
+    assert question.json()["detail"] == {
+        "date": "2026-12-01",
+        "description": "Campus Coffee",
+        "amount": "5.25",
+    }
+    assert client.get("/api/months/2026/12").json()["transactions"] == []
+
+    answer = upload(client, content, example_was_spent="true")
+
+    assert answer.json()["kinds"] == {"purchase": 1, "refund": 1}
+    assert client.get("/api/months/2026/12").json()["spent"] == 5.25
 
 
 def test_file_that_is_not_a_csv_is_rejected(client):
@@ -97,7 +143,14 @@ def test_file_that_is_not_a_csv_is_rejected(client):
     assert response.json()["detail"] == "We can't read this file as a CSV."
 
 
-def test_file_with_one_bad_row_saves_nothing(client):
+def test_file_with_no_transactions_is_rejected(client):
+    response = upload(client, b"Date,Description,Category,Amount\n")
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "This file has no transactions."
+
+
+def test_bad_row_is_reported_and_the_rest_is_saved(client):
     content = (
         b"Date,Description,Category,Amount\n"
         b"2026-12-01,Campus Coffee,Dining,5.25\n"
@@ -106,6 +159,8 @@ def test_file_with_one_bad_row_saves_nothing(client):
 
     response = upload(client, content)
 
-    assert response.status_code == 400
-    assert "Line 3" in response.json()["detail"]
-    assert client.get("/api/months/2026/12").json()["transactions"] == []
+    assert response.json()["added"] == 1
+    assert response.json()["unreadable"] == [
+        {"line": 3, "reason": "can't read this date: 'not a date'"}
+    ]
+    assert client.get("/api/months/2026/12").json()["spent"] == 5.25

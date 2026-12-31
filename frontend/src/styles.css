@@ -66,8 +66,7 @@ h4 {
 
 /* Things you can click */
 button,
-input,
-select {
+input {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -112,6 +111,10 @@ summary::-webkit-details-marker {
   summary:hover {
     background: var(--raised);
   }
+
+  .drop-zone:hover {
+    border-color: var(--light-teal);
+  }
 }
 
 /* Title on the left and Add CSV on the right. They share one grid cell, so the
@@ -124,7 +127,7 @@ header > * {
   grid-area: 1 / 1;
 }
 
-.upload summary {
+.upload > summary {
   width: fit-content;
   margin-left: auto;
   padding: 10px 12px;
@@ -150,27 +153,62 @@ header > * {
   font-size: 14px;
 }
 
-.upload input,
-.upload select {
+.upload label input {
   width: 100%;
   padding: 8px 10px;
   color: var(--text);
   font-size: 16px;
 }
 
-/* The browser's own "Choose File" button */
-.upload ::file-selector-button {
-  margin-right: 10px;
-  border: 0;
-  background: transparent;
-  color: var(--light-teal);
-  font: inherit;
+/* The box you drop a file on. The real file input is invisible and fills it. */
+.drop-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 1 100%;
+  min-height: 112px;
+  padding: 16px;
+  border: 1px dashed var(--muted);
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.drop-zone input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop-zone.dragging,
+.drop-zone:focus-within {
+  border-color: var(--light-teal);
+  background: var(--raised);
 }
 
 .upload button {
   border-color: transparent;
   background: var(--teal);
   font-weight: 600;
+}
+
+/* What happened to the upload */
+.upload [role="status"] {
+  color: var(--muted);
+}
+
+.upload [role="status"] summary {
+  width: fit-content;
+  color: var(--light-teal);
+}
+
+.question button {
+  margin-right: 8px;
+  color: var(--text);
 }
 
 /* Month and total */

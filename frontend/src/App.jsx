@@ -33,19 +33,29 @@ export default function App() {
     };
   }, [date]);
 
-  // -1 goes back a month, 1 goes forward, and 0 loads the same month again.
-  // Date handles the change of year.
-  function changeMonth(step) {
+  // Clear the old month, then load the new one
+  function showMonth(newDate) {
     setMonth(null);
     setFailed(false);
-    setDate((old) => new Date(old.getFullYear(), old.getMonth() + step, 1));
+    setDate(newDate);
+  }
+
+  // -1 goes back a month and 1 goes forward. Date handles the change of year.
+  function changeMonth(step) {
+    showMonth((old) => new Date(old.getFullYear(), old.getMonth() + step, 1));
+  }
+
+  // Show the newest month in the file. latest is text like "2026-12-01"
+  function handleUploaded(latest) {
+    // Without a time, JavaScript reads the date as UTC, which is the day before in the US
+    showMonth(new Date(`${latest}T00:00`));
   }
 
   return (
     <main>
       <header>
         <h1>Spending Dashboard</h1>
-        <UploadForm onUploaded={() => changeMonth(0)} />
+        <UploadForm onUploaded={handleUploaded} />
       </header>
 
       <div className="month-picker">

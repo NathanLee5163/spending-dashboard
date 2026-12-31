@@ -58,6 +58,12 @@ def add_copy_numbers(transactions):
     return numbered
 
 
+def get_labels(connection):
+    """Return every label used so far, in alphabetical order."""
+    rows = connection.execute("SELECT DISTINCT account FROM transactions ORDER BY account")
+    return [row["account"] for row in rows]
+
+
 def get_month(connection, year, month):
     """Return every transaction from one month, earliest first."""
     start = date(year, month, 1)
@@ -73,7 +79,8 @@ if __name__ == "__main__":
     from totals import total_spent
 
     with open("sample.csv", newline="", encoding="utf-8-sig") as file:
-        transactions = [categorize(row) for row in parse_csv(file, "sample")]
+        rows, _ = parse_csv(file)  # sample.csv has no unreadable lines
+    transactions = [categorize(row) for row in rows]
 
     # "with" saves the changes at the end, or undoes them all if there's an error
     with connect() as connection:

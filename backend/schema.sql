@@ -2,7 +2,7 @@
 
 CREATE TABLE IF NOT EXISTS transactions (
     id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    account     TEXT NOT NULL,           -- which card, such as chase_card
+    account     TEXT NOT NULL,           -- the label you typed, such as chase
     date        DATE NOT NULL,
     description TEXT NOT NULL,
     category    TEXT NOT NULL,

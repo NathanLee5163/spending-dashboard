@@ -43,11 +43,12 @@ def add_up_purchases(transactions, field):
 
 
 # Runs only with "python3 backend/totals.py". It uses sample.csv unless you
-# give it a file and its bank: python3 backend/totals.py my_file.csv citi_card
+# give it another file: python3 backend/totals.py my_file.csv
 if __name__ == "__main__":
-    path, bank = sys.argv[1:] if len(sys.argv) == 3 else ("sample.csv", "sample")
+    path = sys.argv[1] if len(sys.argv) == 2 else "sample.csv"
     with open(path, newline="", encoding="utf-8-sig") as file:
-        transactions = [categorize(row) for row in parse_csv(file, bank)]
+        rows, unreadable = parse_csv(file)
+    transactions = [categorize(row) for row in rows]
 
     for category, total in totals_by_category(transactions).items():
         print(f"{category}: {total:.2f}")
@@ -57,3 +58,4 @@ if __name__ == "__main__":
     print()
     print(f"Spent: {total_spent(transactions):.2f}")
     print(f"Refunded: {total_refunded(transactions):.2f}")
+    print(f"Lines we couldn't read: {len(unreadable)}")
