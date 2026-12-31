@@ -1,0 +1,353 @@
+/* Colors, used below as var(--name). Change the look of the page here. */
+:root {
+  color-scheme: dark;
+  --page: #1c2024;
+  --raised: #262b30; /* buttons, form fields and hovered rows */
+  --line: #343a40;
+  --text: #e8eaeb;
+  --muted: #a7afb6;
+  --teal: #3b696e; /* spending: calendar days and the Upload button */
+  --light-teal: #86aeb1; /* bars and links */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* starts fast, ends gently */
+}
+
+/* The page */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: "Figtree Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums; /* every digit has the same width, so amounts line up */
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h1 {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 44px;
+}
+
+h2 {
+  font-size: 26px;
+}
+
+h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+
+h4 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Things you can click */
+button,
+input,
+select {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0 16px;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom, so taps feel instant */
+  transition:
+    border-color 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+summary {
+  cursor: pointer;
+  list-style: none; /* hide the browser's own arrow */
+}
+
+summary::-webkit-details-marker {
+  display: none; /* the same, for Safari */
+}
+
+:focus-visible {
+  outline: 2px solid var(--light-teal);
+  outline-offset: 2px;
+}
+
+/* Only for a mouse. On a phone, hover would stay stuck after a tap. */
+@media (hover: hover) {
+  button:hover {
+    border-color: var(--muted);
+  }
+
+  summary:hover {
+    background: var(--raised);
+  }
+}
+
+/* Title on the left and Add CSV on the right. They share one grid cell, so the
+   form can open below both of them. */
+header {
+  display: grid;
+}
+
+header > * {
+  grid-area: 1 / 1;
+}
+
+.upload summary {
+  width: fit-content;
+  margin-left: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--light-teal);
+  font-weight: 600;
+}
+
+.upload form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.upload label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 220px;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.upload input,
+.upload select {
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+/* The browser's own "Choose File" button */
+.upload ::file-selector-button {
+  margin-right: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--light-teal);
+  font: inherit;
+}
+
+.upload button {
+  border-color: transparent;
+  background: var(--teal);
+  font-weight: 600;
+}
+
+/* Month and total */
+.month-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.month-picker h2 {
+  margin-right: auto; /* pushes the buttons to the right */
+}
+
+.total {
+  margin: 4px 0 40px;
+  color: var(--muted);
+}
+
+.total strong {
+  color: var(--text);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* The two sections sit side by side, or stack on a narrow screen */
+.panels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 56px;
+}
+
+.panels section {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+/* Calendar */
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 56px;
+  padding: 6px 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.day.spent {
+  background: color-mix(in srgb, var(--teal) var(--strength), var(--page));
+  color: var(--text);
+}
+
+.day strong {
+  font-weight: 600;
+}
+
+.day[aria-pressed="true"] {
+  border-color: var(--text);
+}
+
+.day-details {
+  margin-top: 20px;
+}
+
+/* Categories */
+.panels details {
+  border-top: 1px solid var(--line);
+}
+
+.panels summary {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  padding: 12px 0;
+}
+
+/* The small arrow. It turns to point down when the row is open. */
+.panels summary::before {
+  content: "›";
+  width: 10px;
+  color: var(--muted);
+  text-align: center;
+  transition: transform 150ms var(--ease-out);
+}
+
+.panels details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.bar {
+  grid-column: 2 / -1; /* its own row, under the name and total */
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--light-teal);
+}
+
+/* Transactions */
+.transactions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transactions li {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.panels details .transactions {
+  padding: 0 0 12px 20px; /* lines up with the category name */
+}
+
+.date {
+  flex: none;
+  width: 56px;
+  color: var(--muted);
+}
+
+.description {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere; /* long store names wrap instead of overflowing */
+}
+
+/* Motion: new content fades in. Nothing slides or pops. */
+.fade-in,
+details[open] .transactions {
+  animation: fade-in 200ms var(--ease-out);
+}
+
+/* Wait a moment, so "Loading…" doesn't flash when the answer is quick */
+.loading {
+  animation: fade-in 200ms 300ms var(--ease-out) backwards;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* For people who ask their computer for less motion */
+@media (prefers-reduced-motion: reduce) {
+  button:active {
+    transform: none;
+  }
+
+  .panels summary::before {
+    transition: none;
+  }
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .calendar {
+    font-size: 12px;
+  }
+
+  .month-picker h2 {
+    width: 100%; /* the buttons go under the month */
+  }
+
+  .total {
+    margin-top: 16px;
+  }
+}
