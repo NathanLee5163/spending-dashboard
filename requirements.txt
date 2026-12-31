@@ -8,3 +8,4 @@ python-dotenv==1.2.5     # reads .env
 # Tests
 pytest==9.2.0
 httpx2==2.18.4           # lets tests send requests to the API
+pytest-playwright==0.10.0 # end-to-end tests: controls a real browser

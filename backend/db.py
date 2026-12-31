@@ -30,7 +30,8 @@ def connect():
     load_dotenv()
     return psycopg.connect(
         host="127.0.0.1",
-        dbname="spending",
+        # The end-to-end tests set POSTGRES_DB, so they never touch your real data
+        dbname=os.environ.get("POSTGRES_DB", "spending"),
         user="spending",
         password=os.environ["POSTGRES_PASSWORD"],
         row_factory=dict_row,  # give each row back as a dictionary
